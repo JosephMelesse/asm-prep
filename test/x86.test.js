@@ -107,8 +107,8 @@ test('indirect, indexed, and scaled operands', () => {
   assert.strictEqual(t.reg(4, 'EBX'), '00000300');
   assert.strictEqual(t.reg(5, 'EDX'), '02000000', 'arr[ecx] is a byte offset, so it reads across elements');
   assert.strictEqual(t.reg(7, 'EAX'), '00000400');
-  assert.strictEqual(X86.familyText(t.res.steps[1], 'SI', 32, t.res.vars), 'OFFSET arr+4');
-  assert.strictEqual(X86.familyText(t.res.steps[6], 'DI', 32, t.res.vars), 'OFFSET arr');
+  assert.strictEqual(X86.familyText(t.res.steps[1], 'SI', 32, t.res.vars), '00404004 (OFFSET arr+4)');
+  assert.strictEqual(X86.familyText(t.res.steps[6], 'DI', 32, t.res.vars), '00404000 (OFFSET arr)');
 });
 
 test('bitwise results and flags', () => {

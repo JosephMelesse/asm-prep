@@ -105,7 +105,7 @@ if (require.main === module) {
       process.exit(1);
     })
     .listen(port, '127.0.0.1', () => {
-      console.log(`x86 prep: http://localhost:${port}`);
+      console.log(`x86 final drill: http://localhost:${port}`);
       console.log(`Stats file: ${statsFile}`);
       console.log('Ctrl+C to stop.');
     });

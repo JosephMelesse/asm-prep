@@ -3,41 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>x86 Midterm Prep</title>
+  <title>x86 Final Drill</title>
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved theme before the page paints.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('x86theme'); } catch (e) { /* storage blocked */ }
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <h1>x86 Midterm Prep</h1>
-      <span class="sub">Ch 4, 6, 7 &middot; 32-bit Irvine32</span>
-    </div>
-    <div class="score" id="score" title="Questions answered fully correct this session">0 / 0</div>
-  </header>
-
-  <nav class="controls">
-    <div class="seg" id="mode">
-      <button type="button" data-mode="trace">Trace</button>
-      <button type="button" data-mode="concept">Concepts</button>
-      <button type="button" data-mode="mixed">Mixed</button>
-    </div>
-    <div class="seg" id="chapters">
-      <button type="button" data-ch="4">Ch 4</button>
-      <button type="button" data-ch="6">Ch 6</button>
-      <button type="button" data-ch="7">Ch 7</button>
-    </div>
-    <button type="button" class="ghost" id="statsBtn">Topics &amp; stats</button>
+  <nav class="globalnav" aria-label="Sections">
+    <div class="gn-badge" aria-hidden="true">231</div>
+    <a class="gn-item" href="#course" data-view="course" aria-current="page"><span class="gn-icon" aria-hidden="true">&#9776;</span>Course</a>
+    <a class="gn-item" href="#grades" data-view="grades"><span class="gn-icon" aria-hidden="true">&#9636;</span>Grades</a>
   </nav>
 
-  <main>
-    <section class="panel" id="stats" hidden></section>
-    <section class="card" id="card"></section>
-    <p class="hint">Enter checks your answer. Enter again goes to the next question.</p>
-    <p class="hint" id="saveStatus"></p>
-  </main>
+  <div class="shell">
+    <header class="crumbs">
+      <span class="burger" aria-hidden="true">&#9776;</span>
+      <span class="crumb">CIS 231</span><span class="sep">&rsaquo;</span>
+      <span class="crumb" id="crumbMid">Quizzes</span><span class="sep" id="crumbSep">&rsaquo;</span>
+      <span class="crumb last" id="crumbLast">Final Drill</span>
+      <button type="button" class="themebtn" id="themeBtn" aria-pressed="false"><span class="ico" aria-hidden="true">&#9790;</span><span class="lbl">Night mode</span></button>
+    </header>
+
+    <div class="layout">
+      <aside class="coursenav" aria-label="Course">
+        <a href="#course" data-view="course" class="active">Quizzes</a>
+        <a href="#grades" data-view="grades">Grades</a>
+        <span>Outline: 36 topics</span>
+        <span>x86 &middot; Irvine32</span>
+      </aside>
+
+      <main>
+        <div id="courseView">
+        <h1 class="pagetitle" id="pageTitle">Final Exam Drill</h1>
+        <div class="quizmeta">
+          <span><b>Questions</b> unlimited</span>
+          <span><b>Time Limit</b> none</span>
+          <span><b>Covers</b> the CIS 231 final outline</span>
+        </div>
+
+        <div class="controls">
+          <div class="seg" id="mode" role="group" aria-label="Mode">
+            <button type="button" data-mode="drill">Practice</button>
+            <button type="button" data-mode="exam">Mock exam</button>
+          </div>
+          <div class="seg" id="kind" role="group" aria-label="Question kinds">
+            <button type="button" data-kind="all">All</button>
+            <button type="button" data-kind="problems">Problems</button>
+            <button type="button" data-kind="concepts">Concepts</button>
+          </div>
+          <span class="chip" id="focusChip" hidden>Focus <button type="button" id="focusClear" aria-label="Clear focus">&times;</button></span>
+        </div>
+
+        <section class="question-box" id="card"></section>
+        <p class="hint">Enter checks your answer. Enter again goes to the next question.</p>
+        </div>
+
+        <div id="gradesView" class="gradesview" hidden>
+          <h1 class="pagetitle">Grades</h1>
+          <div class="quizmeta">
+            <span><b>Course</b> CIS 231</span>
+            <span><b>Graded by</b> outline line</span>
+            <span id="gradesTotal"></span>
+          </div>
+          <section class="panel" id="stats"></section>
+        </div>
+        <p class="hint" id="saveStatus"></p>
+      </main>
+
+      <aside class="sidebar" aria-label="Progress">
+        <div class="sidebox">
+          <h3>Score</h3>
+          <div class="score" id="score">0 / 0</div>
+        </div>
+        <div class="sidebox">
+          <h3>Answering</h3>
+          <p>Registers: hex (add <code>d</code> for decimal). FPU: decimal. Flags: click 0 or 1.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
 
   <script src="js/x86.js"></script>
+  <script src="js/outline.js"></script>
   <script src="js/generators.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/concepts-final.js"></script>
   <script src="js/concepts.js"></script>
   <script src="js/app.js"></script>
 </body>

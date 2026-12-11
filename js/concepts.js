@@ -4,6 +4,8 @@
  * tf:   answer is true or false.
  * fill: answer is a list of accepted spellings (compared case-insensitively, spaces ignored).
  * Text inside backticks renders as code.
+ * Each question belongs to an outline item: o, or else the item for its section.
+ * The questions for chapters other than 4, 6, and 7 are in concepts-final.js.
  */
 (function (root) {
   'use strict';
@@ -23,9 +25,6 @@
     { sec: '4.1.5', type: 'mc', q: 'Which MOVZX is valid?', choices: ['`movzx eax,bx`', '`movzx ax,ebx`', '`movzx eax,5`', '`movzx var1,al`'], why: 'Destination must be a register larger than the source, and the source cannot be an immediate.' },
     { sec: '4.1.5', type: 'tf', q: '`movzx ax,var2` is valid when var2 is a WORD.', answer: false, why: 'The source must be smaller than the destination.' },
     { sec: '4.1.5', type: 'tf', q: 'The destination of MOVSX can be a memory operand.', answer: false, why: 'MOVZX and MOVSX need a register destination.' },
-    { sec: '4.1.6', type: 'mc', q: 'LAHF copies which flags into AH?', choices: ['SF, ZF, AF, PF, CF', 'CF, OF, SF, ZF', 'all of EFLAGS', 'OF, DF, IF, TF'], why: 'LAHF loads the low byte of EFLAGS. OF is not in it.' },
-    { sec: '4.1.6', type: 'fill', q: 'The instruction that copies AH into the low byte of EFLAGS is ___.', answer: ['sahf'], why: 'SAHF is the reverse of LAHF.' },
-    { sec: '4.1.6', type: 'tf', q: 'LAHF copies the Overflow flag into AH.', answer: false, why: 'OF is bit 11 of EFLAGS, outside the low byte.' },
     { sec: '4.1.7', type: 'tf', q: 'XCHG can swap two memory operands directly.', answer: false, why: 'At least one operand must be a register.' },
     { sec: '4.1.7', type: 'tf', q: 'XCHG accepts an immediate operand.', answer: false, why: 'Both operands are storage locations; an immediate cannot be written to.' },
     { sec: '4.1.7', type: 'mc', q: 'To swap two memory variables you need:', choices: ['a register as temporary storage', 'a single XCHG', 'the PTR operator', 'MOVZX'], why: 'mov reg,var1 / xchg reg,var2 / mov var1,reg.' },
@@ -53,8 +52,6 @@
 
     // ---------------------------------------------------------------- 4.3
     { sec: '4.3.1', type: 'mc', q: 'The OFFSET operator returns:', choices: ['the distance in bytes of a label from the start of its segment', 'the value stored in a variable', 'the size of a variable', 'the number of elements in an array'], why: 'In 32-bit mode that is a 32-bit address.' },
-    { sec: '4.3.2', type: 'mc', q: '`ALIGN 4` places the next variable at an address that is:', choices: ['a multiple of 4', '4 bytes after the previous variable', 'a multiple of 16', 'on a word boundary'], why: 'ALIGN pads so the address is divisible by the bound.' },
-    { sec: '4.3.2', type: 'tf', q: '`ALIGN 3` is a valid directive.', answer: false, why: 'The bound must be 1, 2, 4, 8, or 16.' },
     { sec: '4.3.3', type: 'mc', q: 'The PTR operator is used to:', choices: ['override the declared size of an operand', 'get the address of a variable', 'declare a pointer variable', 'dereference ESI'], why: 'For example `mov ax,WORD PTR myDouble`.' },
     { sec: '4.3.3', type: 'mc', q: '`wordVar WORD 1234h,5678h`. What does `mov eax,DWORD PTR wordVar` put in EAX?', choices: ['56781234h', '12345678h', '34127856h', 'It does not assemble'], why: 'Little-endian: the word at the lower address is the low half.' },
     { sec: '4.3.3', type: 'mc', q: '`myDouble DWORD 12345678h`. What does `mov al,BYTE PTR myDouble` put in AL?', choices: ['78h', '12h', '34h', '56h'], why: 'The lowest byte is stored first.' },
@@ -64,9 +61,7 @@
     { sec: '4.3.5', type: 'mc', q: '`arr BYTE 5 DUP(3 DUP(?))`. LENGTHOF arr is:', choices: ['15', '5', '3', '8'], why: 'Nested DUPs multiply.' },
     { sec: '4.3.5', type: 'tf', q: 'LENGTHOF counts values on the next line only if the current line ends with a comma.', answer: true, why: 'Without the comma, the next line is a separate declaration.' },
     { sec: '4.3.6', type: 'mc', q: '`str1 BYTE "HELLO",0`. SIZEOF str1 is:', choices: ['6', '5', '1', '4'], why: 'Five characters plus the null byte.' },
-    { sec: '4.3.7', type: 'tf', q: 'The LABEL directive allocates storage.', answer: false, why: 'LABEL gives a new name and size to the next address without allocating anything.' },
-    { sec: '4.3.7', type: 'mc', q: 'LABEL is typically used to:', choices: ['give a variable an alternate name and size attribute', 'mark the target of a jump', 'align data', 'reserve uninitialized storage'], why: 'For example `val16 LABEL WORD` before `val32 DWORD 12345678h`.' },
-    { sec: '4.3.3', type: 'fill', q: 'Intel processors store multibyte values in ___-endian order.', answer: ['little'], why: 'Least significant byte at the lowest address.' },
+    { sec: '3.4.11', o: 'memory', type: 'fill', q: 'Intel processors store multibyte values in ___-endian order.', answer: ['little'], why: 'Least significant byte at the lowest address.' },
 
     // ---------------------------------------------------------------- 4.4
     { sec: '4.4.1', type: 'tf', q: 'Any 32-bit general-purpose register can be used as an indirect operand.', answer: true, why: 'EAX, EBX, ECX, EDX, ESI, EDI, EBP, and ESP all work.' },
@@ -76,7 +71,6 @@
     { sec: '4.4.3', type: 'tf', q: 'In `arrayW[esi]`, ESI is automatically treated as an element index.', answer: false, why: 'ESI is a byte offset unless you scale it: `arrayW[esi*TYPE arrayW]`.' },
     { sec: '4.4.3', type: 'tf', q: '`arr[esi]` and `[arr+esi]` mean the same thing.', answer: true, why: 'They are two notations for the same indexed operand.' },
     { sec: '4.4.4', type: 'fill', q: 'A variable that holds the address of another variable is a ___.', answer: ['pointer'], why: 'For example `ptrB DWORD arrayB`.' },
-    { sec: '4.4.4', type: 'fill', q: 'The ___ operator creates a user-defined type such as `PBYTE`.', answer: ['typedef'], why: '`PBYTE TYPEDEF PTR BYTE`.' },
     { sec: '4.4.4', type: 'tf', q: '`ptrW DWORD arrayW` initializes ptrW with the address of arrayW.', answer: true, why: 'Same as `ptrW DWORD OFFSET arrayW`.' },
 
     // ---------------------------------------------------------------- 4.5
@@ -85,7 +79,7 @@
     { sec: '4.5.2', type: 'mc', q: 'If ECX = 0 when a LOOP body starts, the loop runs:', choices: ['4,294,967,296 times', '0 times', 'once', 'forever'], why: 'The first decrement wraps ECX to FFFFFFFFh.' },
     { sec: '4.5.2', type: 'tf', q: 'LOOP changes the Zero flag.', answer: false, why: 'LOOP changes no flags.' },
     { sec: '4.5.2', type: 'mc', q: 'The target of a LOOP instruction must be within:', choices: ['-128 to +127 bytes', 'anywhere in the segment', '-32,768 to +32,767 bytes', 'the same procedure, any distance'], why: 'LOOP uses an 8-bit relative offset.' },
-    { sec: '4.5.2', type: 'fill', q: 'In nested loops, save the outer count first because both loops use the ___ register.', answer: ['ecx', 'cx'], why: 'Save it in a variable or on the stack.' },
+    { sec: '4.5.2', o: 'nested', type: 'fill', q: 'In nested loops, save the outer count first because both loops use the ___ register.', answer: ['ecx', 'cx'], why: 'Save it in a variable or on the stack.' },
     { sec: '4.5.5', type: 'tf', q: 'Copying a string with a count of `SIZEOF source` also copies its null terminator.', answer: true, why: 'SIZEOF includes every byte in the declaration.' },
     { sec: '4.5.4', type: 'mc', q: 'In a loop that sums an array, ECX is usually initialized with:', choices: ['`LENGTHOF array`', '`SIZEOF array`', '`TYPE array`', '`OFFSET array`'], why: 'One iteration per element.' },
 
@@ -149,8 +143,6 @@
     { sec: '6.4.3', type: 'mc', q: 'A WHILE loop tests its condition:', choices: ['at the top, before each iteration', 'only at the bottom', 'once', 'never'], why: '' },
     { sec: '6.4.3', type: 'tf', q: 'A WHILE loop body always runs at least once.', answer: false, why: 'The test comes first, so it can run zero times.' },
     { sec: '6.4.3', type: 'mc', q: 'A WHILE loop in assembly ends with:', choices: ['a JMP back to the top test', 'a conditional jump to the body', 'LOOP', 'RET'], why: 'The top test jumps out when the condition fails.' },
-    { sec: '6.4.4', type: 'mc', q: 'Table-driven selection replaces a chain of compares with:', choices: ['a table of lookup values and procedure addresses', 'nested loops', 'a LOOPZ', 'a macro'], why: '' },
-    { sec: '6.4.4', type: 'fill', q: 'In table-driven selection, the matching procedure is invoked with the ___ instruction.', answer: ['call'], why: 'For example `call NEAR PTR [ebx+1]`.' },
 
     // ---------------------------------------------------------------- 7.1
     { sec: '7.1.2', type: 'mc', q: 'SHL fills the vacated low bit with:', choices: ['0', 'the old CF', 'the old MSB', '1'], why: 'The bit shifted out of the top goes to CF.' },
@@ -188,7 +180,6 @@
     { sec: '7.3.2', type: 'tf', q: 'Two-operand IMUL can lose significant bits of the product.', answer: true, why: 'The product is truncated to the destination size; CF and OF report it.' },
     { sec: '7.3.2', type: 'tf', q: 'Three-operand IMUL takes an immediate as its third operand.', answer: true, why: 'For example `imul ebx,ecx,-5`.' },
     { sec: '7.3.1', type: 'mc', q: 'After MUL, which flags are undefined?', choices: ['SF, ZF, AF, PF', 'CF and OF', 'all flags', 'none'], why: 'MUL defines only CF and OF.' },
-    { sec: '7.3.3', type: 'fill', q: 'The Irvine32 procedure that returns the milliseconds elapsed since midnight is ___.', answer: ['getmseconds'], why: 'Call it before and after, then subtract.' },
     { sec: '7.3.4', type: 'mc', q: 'After `div bl`, the quotient is in:', choices: ['AL, with the remainder in AH', 'AH, with the remainder in AL', 'AX, with the remainder in DX', 'BL'], why: '' },
     { sec: '7.3.4', type: 'mc', q: '`div bx` divides:', choices: ['DX:AX', 'AX', 'EAX', 'BX:AX'], why: '' },
     { sec: '7.3.4', type: 'tf', q: 'Before an unsigned 32-bit DIV, EDX should hold the upper half of the dividend (usually 0).', answer: true, why: 'DIV divides all of EDX:EAX.' },
@@ -213,8 +204,23 @@
     { sec: '7.4.2', type: 'mc', q: 'After adding the highest parts with ADC, the final carry out is captured with:', choices: ['`adc` into an extra part with 0', '`mov` from CF', '`sbb`', '`lahf`'], why: 'For example `adc DWORD PTR [ebx],0`.' },
   ];
 
-  const CH = (sec) => Number(sec.split('.')[0]);
-  const BANK = Q.map((q, i) => ({ ...q, id: 'c' + i, ch: CH(q.sec) }));
+  // Outline item for a question that does not name one: longest matching
+  // section prefix wins.
+  const BY_SECTION = [
+    ['4.1.2', 'operands'], ['4.1.3', 'operands'], ['4.1.4', 'mov'], ['4.1.5', 'mov'], ['4.1.7', 'memory'], ['4.1.8', 'memory'],
+    ['4.2.6', 'flags'], ['4.2', 'arith'], ['4.3.1', 'operands'], ['4.3', 'operators'], ['4.4.3', 'arrays'], ['4.4', 'operands'],
+    ['4.5.1', 'jmp'], ['4.5.2', 'loops'], ['4.5', 'arrays'], ['6.1.1', 'flags'], ['6.1.7', 'test'], ['6.1.8', 'cmp'],
+    ['6.1.9', 'flags'], ['6.1', 'logic'], ['6.2', 'jcond'], ['6.4.3', 'loops'], ['6.4', 'jcond'], ['7.1', 'shift'],
+    ['7.2', 'shift'], ['7.3', 'arith'], ['7.4', 'arith'],
+  ];
+  const outlineOf = (q) => {
+    if (q.o) return q.o;
+    const hit = BY_SECTION.filter(([s]) => q.sec === s || q.sec.startsWith(s + '.')).sort((a, b) => b[0].length - a[0].length)[0];
+    if (!hit) throw new Error('No outline item for section ' + q.sec);
+    return hit[1];
+  };
+  const FINAL = root.ConceptsFinal || (typeof require === 'function' ? require('./concepts-final.js').Q : []);
+  const BANK = Q.concat(FINAL).map((q, i) => ({ ...q, id: 'c' + i, o: outlineOf(q) }));
 
   const api = { BANK };
   root.Concepts = api;
