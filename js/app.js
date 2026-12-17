@@ -244,7 +244,50 @@
   function startExam() {
     const items = shuffle(ITEMS.map((i) => i.id));
     state.exam = { items, index: -1, results: [], done: false, started: Date.now() };
+    startClock();
     nextExam();
+  }
+
+  // 50-minute countdown, shown in the top bar and in the cheat-sheet panel's
+  // header (the panel covers the top bar's right end). Time runs off the start
+  // timestamp, so a throttled background tab can't make it drift.
+  const EXAM_MIN = 50;
+  let clockTick = null;
+
+  function stopClock() {
+    clearInterval(clockTick);
+    clockTick = null;
+    document.querySelectorAll('.examclock').forEach((c) => { c.hidden = true; });
+  }
+
+  function startClock() {
+    stopClock();
+    document.querySelectorAll('.examclock').forEach((c) => { c.hidden = false; });
+    tickClock();
+    clockTick = setInterval(tickClock, 1000);
+  }
+
+  function tickClock() {
+    const ex = state.exam;
+    if (!ex || ex.done) return stopClock();
+    const left = Math.ceil((ex.started + EXAM_MIN * 60000 - Date.now()) / 1000);
+    if (left <= 0) return timeUp();
+    const text = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    document.querySelectorAll('.examclock').forEach((c) => {
+      c.querySelector('.t').textContent = text;
+      c.classList.toggle('low', left <= 300);
+    });
+  }
+
+  // Unanswered questions count as missed, like a real exam.
+  function timeUp() {
+    const ex = state.exam;
+    ex.done = true;
+    ex.timedOut = true;
+    state.current = null;
+    stopClock();
+    updateScore();
+    renderExamSummary();
   }
 
   function nextExam() {
@@ -253,6 +296,7 @@
     ex.index++;
     if (ex.index >= ex.items.length) {
       ex.done = true;
+      stopClock();
       state.current = null;
       updateScore();
       renderExamSummary();
@@ -270,7 +314,7 @@
     const card = $('#card');
     card.innerHTML = '';
     const right = ex.results.filter(Boolean).length;
-    const mins = Math.round((Date.now() - ex.started) / 60000);
+    const mins = Math.min(EXAM_MIN, Math.round((Date.now() - ex.started) / 60000));
     const missed = ex.items.filter((id, i) => !ex.results[i]);
     const rows = GROUPS.map((g) => [
       el('tr', { class: 'grouprow' }, el('td', { colspan: 3 }, g.name)),
@@ -291,6 +335,7 @@
     card.append(el('div', { class: 'qhead' }, el('span', { class: 'qnum' }, 'Results'), el('span', { class: 'qtopic' }, 'Mock exam'), el('span', { class: 'qpts' }, right + ' / ' + ex.items.length)));
     card.append(el('div', { class: 'qbody' },
       el('p', { class: 'bigscore' }, right + ' / ' + ex.items.length, el('span', {}, ' · ' + Math.round((100 * right) / ex.items.length) + '% · ' + mins + ' min')),
+      ex.timedOut ? el('p', { class: 'hint warn' }, "Time's up. " + (ex.items.length - ex.results.filter((r) => r !== undefined).length) + ' questions were left unanswered and count as missed.') : null,
       el('div', { class: 'actions' }, drill, el('button', { type: 'button', class: 'ghost', onclick: startExam }, 'New mock exam')),
       el('table', { class: 'stats summary' }, el('tbody', {}, rows)),
     ));
@@ -301,7 +346,7 @@
     card.innerHTML = '';
     card.append(el('div', { class: 'qhead' }, el('span', { class: 'qnum' }, 'Instructions'), el('span', { class: 'qtopic' }, ''), el('span', { class: 'qpts' }, ITEMS.length + ' questions')));
     card.append(el('div', { class: 'qbody' },
-      el('p', { class: 'question' }, ITEMS.length + ' questions in random order, one for every line of the final outline.'),
+      el('p', { class: 'question' }, ITEMS.length + ' questions in random order, one for every line of the final outline. You have ' + EXAM_MIN + ' minutes; the clock starts when you begin.'),
       el('p', { class: 'prompt' }, 'Each answer is checked as you go. At the end you get a breakdown by outline line and can drill the ones you missed. Results also count toward your stats.'),
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', onclick: startExam }, 'Take the Quiz')),
     ));
@@ -951,6 +996,8 @@
     $('#kind').hidden = state.mode === 'exam';
     if (!$('#courseView').hidden) $('#crumbLast').textContent = state.mode === 'exam' ? 'Final Mock Exam' : 'Final Drill';
     $('#pageTitle').textContent = state.mode === 'exam' ? 'Final Mock Exam' : 'Final Exam Drill';
+    $('#metaCount').textContent = state.mode === 'exam' ? String(ITEMS.length) : 'unlimited';
+    $('#metaTime').textContent = state.mode === 'exam' ? EXAM_MIN + ' minutes' : 'none';
     const chip = $('#focusChip');
     chip.hidden = !state.focus.size || state.mode === 'exam';
     chip.firstChild.textContent = 'Focus: ' + (state.focus.size === 1 ? BY_ID[[...state.focus][0]].name : state.focus.size + ' lines') + ' ';
@@ -960,6 +1007,7 @@
   function setMode(mode) {
     state.mode = mode;
     state.exam = null;
+    stopClock();
     save();
     syncControls();
     if (mode === 'exam') renderExamIntro();
@@ -1028,7 +1076,26 @@
 
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
+  // Cheat sheet: the floating CS button slides the PDF in from the right.
+  let csOpen = false;
+  function showSheet(open) {
+    csOpen = open;
+    const panel = $('#csPanel');
+    if (open && !$('#csFrame').src) $('#csFrame').src = 'cheatsheet.pdf#view=FitH&navpanes=0';
+    document.body.classList.toggle('cs-open', open);
+    $('#csBtn').setAttribute('aria-pressed', String(open));
+    if (open) panel.removeAttribute('inert');
+    else {
+      panel.setAttribute('inert', '');
+      $('#csBtn').focus();
+    }
+  }
+  $('#csBtn').addEventListener('click', () => showSheet(!csOpen));
+  $('#csClose').addEventListener('click', () => showSheet(false));
+
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && csOpen) return showSheet(false);
+    if (e.target.closest && e.target.closest('#csBtn, #csPanel')) return;
     if (e.key !== 'Enter' || $('#courseView').hidden) return;
     const cur = state.current;
     if (!cur || (e.target.tagName === 'BUTTON' && !cur.checked)) return;

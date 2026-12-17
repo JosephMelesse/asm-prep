@@ -11,9 +11,11 @@ Three kinds of questions, all in the midterm format (no code writing):
 Modes:
 
 - **Practice**: endless questions. Outline lines you miss come up more often. Filter by kind (All, Problems, Concepts), uncheck lines, or focus on chosen lines.
-- **Mock exam**: one question for each outline line, in random order, with a breakdown at the end and a button to drill the lines you missed.
+- **Mock exam**: one question for each outline line, in random order, with a breakdown at the end and a button to drill the lines you missed. It is timed: a 50-minute countdown sits in the top bar (and in the cheat-sheet panel while that is open), turns red in the last 5 minutes, and ends the exam at 0:00 with unanswered questions counted as missed.
 
 The **Course** tab holds the quiz. The **Grades** tab is a separate page (`#grades`) with your score for each outline line, where you uncheck or focus lines. Stats per outline line, unchecked lines, and the focus are saved to `stats.json` (gitignored).
+
+The floating **CS** button on the right edge slides in the final cheat sheet (`../cheetsheets/final.pdf`, served at `/cheatsheet.pdf`); click it again, the ×, or press Esc to close. Recompiling `final.tex` updates it.
 
 The **Night mode** button at the top right switches to a dark theme. The choice is kept in browser storage; until you pick one, the page follows the system setting.
 

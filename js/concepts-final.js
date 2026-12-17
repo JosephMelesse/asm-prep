@@ -193,7 +193,7 @@
     { sec: '5.1.2', o: 'stack', type: 'mc', q: 'After `push ax`, ESP changes by:', choices: ['-2', '-4', '-1', '0'], why: 'A 16-bit operand uses 2 bytes of stack.' },
     { sec: '5.1.2', o: 'stack', type: 'tf', q: 'An 8-bit register such as AL can be pushed.', answer: false, why: 'Only 16- and 32-bit operands.' },
     { sec: '5.1.2', o: 'stack', type: 'tf', q: 'An immediate value can be pushed, as in `push 10`.', answer: true, why: 'It is pushed as a doubleword.' },
-    { sec: '5.1.2', o: 'stack', type: 'mc', q: 'To reverse a string with the stack:', choices: ['push each character, then pop them back in the same order', 'push them twice', 'use XCHG', 'use MOVZX'], why: 'The last character pushed comes off first.' },
+    { sec: '5.1.2', o: 'stack', type: 'mc', q: 'To reverse a string with the stack:', choices: ['push each character, then pop them back into the string from the start', 'push them twice', 'use XCHG', 'use MOVZX'], why: 'The last character pushed comes off first, so the pops come out in reverse order.' },
 
     // ---------------------------------------------------------------- procedures (5.2)
     { sec: '5.2.1', o: 'procdef', type: 'mc', q: 'A procedure is declared with:', choices: ['name PROC ... name ENDP', 'name: ... ENDP', 'PROC name ... END', 'FUNCTION name'], why: '' },
@@ -317,7 +317,7 @@
     { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'After FCOM, to branch with JA or JB, first:', choices: ['FNSTSW AX, then SAHF', '`mov eflags,ax`', 'FINIT', 'PUSHFD'], why: '' },
     { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'FCOMI:', choices: ['compares ST(0) with ST(i) and sets ZF, PF, CF directly', 'needs SAHF afterward', 'accepts a memory operand', 'sets OF and SF'], why: '' },
     { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'After `fcomi st(0),st(1)` with ST(0) < ST(1):', choices: ['CF = 1, ZF = 0', 'CF = 0, ZF = 0', 'CF = 0, ZF = 1', 'CF = 1, ZF = 1'], why: '' },
-    { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'After FCOMI, which jump is taken when ST(0) > ST(1)?', choices: ['JA', 'JG', 'JL', 'JB'], why: 'The flags are CF and ZF, so use the unsigned-style jumps.' },
+    { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'After FCOMI, which jump is taken when ST(0) > ST(1)?', choices: ['JA', 'JBE', 'JL', 'JB'], why: 'FCOMI sets ZF, PF, CF like an unsigned compare, so use the unsigned-style jumps.' },
     { sec: '12.2.6', o: 'fpuops', type: 'mc', q: 'The safe way to test two floats for equality is:', choices: ['compare |x − y| with a small epsilon', 'FCOMI then JE', 'CMP', 'convert both to integers'], why: '' },
     { sec: '12.2.4', o: 'fpuops', type: 'mc', q: 'FIST converts ST(0) to an integer using:', choices: ['the current rounding mode', 'truncation, always', 'rounding up, always', 'BCD'], why: 'Round to nearest even by default.' },
     { sec: '12.2.4', o: 'fpuops', type: 'mc', q: 'With default rounding, `fistp` of 2.5 stores:', choices: ['2', '3', '2.5', 'an error'], why: 'Ties go to the even integer.' },

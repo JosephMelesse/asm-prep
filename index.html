@@ -28,6 +28,7 @@
       <span class="crumb">CIS 231</span><span class="sep">&rsaquo;</span>
       <span class="crumb" id="crumbMid">Quizzes</span><span class="sep" id="crumbSep">&rsaquo;</span>
       <span class="crumb last" id="crumbLast">Final Drill</span>
+      <span class="examclock" id="examTimer" role="timer" aria-label="Time remaining" hidden><span class="lbl">Time left</span> <b class="t">50:00</b></span>
       <button type="button" class="themebtn" id="themeBtn" aria-pressed="false"><span class="ico" aria-hidden="true">&#9790;</span><span class="lbl">Night mode</span></button>
     </header>
 
@@ -43,8 +44,8 @@
         <div id="courseView">
         <h1 class="pagetitle" id="pageTitle">Final Exam Drill</h1>
         <div class="quizmeta">
-          <span><b>Questions</b> unlimited</span>
-          <span><b>Time Limit</b> none</span>
+          <span><b>Questions</b> <span id="metaCount">unlimited</span></span>
+          <span><b>Time Limit</b> <span id="metaTime">none</span></span>
           <span><b>Covers</b> the CIS 231 final outline</span>
         </div>
 
@@ -89,6 +90,17 @@
       </aside>
     </div>
   </div>
+
+  <button type="button" class="csbtn" id="csBtn" aria-pressed="false" aria-controls="csPanel" title="Final cheat sheet">CS</button>
+  <aside class="cspanel" id="csPanel" aria-label="Final cheat sheet" inert>
+    <div class="cshead">
+      <b>CIS 231 final cheat sheet</b>
+      <span class="examclock" role="timer" aria-label="Time remaining" hidden><b class="t">50:00</b></span>
+      <a href="cheatsheet.pdf" target="_blank" rel="noopener">Open in new tab</a>
+      <button type="button" class="csclose" id="csClose" aria-label="Close cheat sheet">&times;</button>
+    </div>
+    <iframe id="csFrame" title="Cheat sheet PDF"></iframe>
+  </aside>
 
   <script src="js/x86.js"></script>
   <script src="js/outline.js"></script>

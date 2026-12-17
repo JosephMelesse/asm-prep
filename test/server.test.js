@@ -58,3 +58,25 @@ test('serves the app but nothing outside it or hidden', () => withServer(async (
   assert.strictEqual((await fetch(base + '/missing.js')).status, 404);
   assert.strictEqual((await fetch(base + '/index.html', { method: 'DELETE' })).status, 405);
 }));
+
+test('serves the cheat sheet PDF from its fixed path only', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prep-cs-'));
+  const cheatsheet = path.join(dir, 'final.pdf');
+  fs.writeFileSync(cheatsheet, '%PDF-1.5 test');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prep-'));
+  const server = createServer({ root, statsFile: path.join(root, 'stats.json'), cheatsheet });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const res = await fetch(base + '/cheatsheet.pdf');
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.headers.get('content-type'), 'application/pdf');
+    assert.strictEqual(await res.text(), '%PDF-1.5 test');
+    fs.rmSync(cheatsheet);
+    assert.strictEqual((await fetch(base + '/cheatsheet.pdf')).status, 404);
+  } finally {
+    server.close();
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

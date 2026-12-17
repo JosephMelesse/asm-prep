@@ -3,6 +3,7 @@
  * Local server: serves the trainer and keeps stats in stats.json.
  *   GET /api/stats   returns the saved JSON ({} if none yet)
  *   PUT /api/stats   replaces it
+ *   GET /cheatsheet.pdf  the compiled final cheat sheet (../cheetsheets/final.pdf), read-only
  * Listens on 127.0.0.1 only. PORT overrides the default 8231.
  */
 'use strict';
@@ -24,7 +25,7 @@ function send(res, status, body, type = 'text/plain; charset=utf-8') {
   res.end(body);
 }
 
-function createServer({ root, statsFile }) {
+function createServer({ root, statsFile, cheatsheet }) {
   root = path.resolve(root);
   let writes = Promise.resolve();
 
@@ -87,10 +88,20 @@ function createServer({ root, statsFile }) {
     });
   }
 
+  // Only this one fixed file outside the app folder is reachable.
+  function sheet(res) {
+    if (!cheatsheet) return send(res, 404, 'Not found');
+    fs.readFile(cheatsheet, (err, buf) => {
+      if (err) return send(res, 404, 'Cheat sheet not found; compile cheetsheets/final.tex');
+      send(res, 200, buf, 'application/pdf');
+    });
+  }
+
   return http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (pathname === '/api/stats') return stats(req, res);
     if (req.method !== 'GET') return send(res, 405, 'Method not allowed');
+    if (pathname === '/cheatsheet.pdf') return sheet(res);
     serveStatic(pathname, res);
   });
 }
@@ -98,8 +109,9 @@ function createServer({ root, statsFile }) {
 if (require.main === module) {
   const root = __dirname;
   const statsFile = path.join(root, 'stats.json');
+  const cheatsheet = path.join(root, '..', 'cheetsheets', 'final.pdf');
   const port = Number(process.env.PORT) || 8231;
-  createServer({ root, statsFile })
+  createServer({ root, statsFile, cheatsheet })
     .on('error', (e) => {
       console.error(e.code === 'EADDRINUSE' ? `Port ${port} is in use. Try PORT=8232 node server.js` : e.message);
       process.exit(1);
